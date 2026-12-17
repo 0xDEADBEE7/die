@@ -78,7 +78,7 @@ The leader is `\`, in normal state.
 | `\\` | `find-file-home` | Fuzzy find any file under your home |
 | `\p` | `find-file-project` | Fuzzy find under the nearest parent with `.git` |
 | `\f` | `find-file` | Find a file, going down from the buffer's directory |
-| `\/`, `\]` | `switch-buffer` | Switch buffer |
+| `\/`, `\]` | `switch-buffer` | List other buffers, most recently used first. `<CR>` returns to the previous buffer |
 | `\}`, `\?` | `buffer-menu` | The Buffer List, to show, save and kill buffers |
 | `\r` | `grep` | Search the project |
 | `\x`, `M-x` | `command-palette` | Run any command by name, recent first. `M-x` works in insert and visual too |

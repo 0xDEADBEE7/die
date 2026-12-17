@@ -68,17 +68,10 @@ pub(crate) fn register_commands(reg: &mut Registry) {
         "switch-buffer",
         "Show a buffer in this window, and make a new one for a name no buffer has",
         |ctx, _| {
-            // As in Emacs, `<CR>` with nothing typed goes back to the last buffer.
-            let (here, others) = buffer_names(ctx);
-            let last = others.first().cloned();
-            let mut names = recent_first(ctx.prompt_history("buffer"), others);
-            if let Some(at) = names.iter().position(|n| Some(n) == last.as_ref()) {
-                names[..=at].rotate_right(1);
-            }
-            names.extend(here);
+            let (_, others) = buffer_names(ctx);
             let spec = PromptSpec::new("Switch to buffer: ")
                 .history("buffer")
-                .candidates(names);
+                .candidates(others);
             ctx.prompt(spec, |ctx, name| {
                 let Some(name) = name.filter(|n| !n.is_empty()) else {
                     return Ok(());

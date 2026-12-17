@@ -97,6 +97,21 @@ fn leader_f_goes_down_from_this_files_directory_and_opens_the_file() {
 }
 
 #[test]
+fn leader_bracket_lists_other_buffers_by_last_use() {
+    let (mut h, _) = harness("");
+    h.create_text("old", "");
+    let previous = h.create_text("previous", "");
+    h.create_text("middle", "");
+
+    // Only "old" is in the prompt history. The other visits went through :b.
+    typed(&mut h, "\\]old<CR>:b middle<CR>:b previous<CR>:b t<CR>");
+    typed(&mut h, "\\]");
+    assert_eq!(h.prompt_candidates(), ["previous", "middle", "old"]);
+    typed(&mut h, "<CR>");
+    assert_eq!(h.focused_buffer(), Some(previous));
+}
+
+#[test]
 fn leader_bracket_goes_back_and_leaves_a_modified_buffer_as_it_was() {
     let (mut h, b) = harness("one\ntwo\n");
     let other = h.create_text("other", "");

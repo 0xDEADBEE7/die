@@ -1420,6 +1420,11 @@ fn require_match_keeps_the_prompt_open_on_what_is_not_a_candidate() {
 fn switch_buffer_goes_to_the_chosen_buffer_and_makes_a_new_one() {
     let mut ctx = ctx();
     let t = ctx.focused_buffer().unwrap();
+    ctx.run("switch-buffer", &Args::default()).unwrap();
+    assert!(ctx.prompt_candidates().is_empty());
+    ctx.type_keys("<CR>");
+    assert_eq!(ctx.focused_buffer(), Some(t), "no other buffer to visit");
+
     let a = ctx.create_text("alpha", "");
     let b = ctx.create_text("beta", "");
     ctx.show(a, ShowIn::Current).unwrap();
@@ -1427,11 +1432,7 @@ fn switch_buffer_goes_to_the_chosen_buffer_and_makes_a_new_one() {
     let w = ctx.focused().unwrap();
 
     ctx.run("switch-buffer", &Args::default()).unwrap();
-    assert_eq!(
-        ctx.prompt_candidates(),
-        ["alpha", "beta", "t"],
-        "the last buffer first, this one last"
-    );
+    assert_eq!(ctx.prompt_candidates(), ["alpha", "beta"]);
     ctx.type_keys("<CR>");
     assert_eq!(ctx.focused_buffer(), Some(a), "<CR> goes back");
 
@@ -1485,7 +1486,7 @@ fn kill_buffer_kills_this_one_by_default_or_the_chosen_one() {
         assert_eq!(ctx.state(), State::Normal);
 
         ctx.run("switch-buffer", &Args::default()).unwrap();
-        assert_eq!(ctx.prompt_candidates(), ["*messages*", "*scratch*"]);
+        assert_eq!(ctx.prompt_candidates(), ["*messages*"]);
         ctx.type_keys("mess<CR>");
         assert_eq!(ctx.focused_buffer(), Some(log), "the log is on offer");
         ctx.run("kill-buffer", &Args::default()).unwrap();
